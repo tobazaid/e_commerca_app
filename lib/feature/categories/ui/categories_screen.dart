@@ -1,8 +1,14 @@
 
-import 'package:e_commerce_app/feature/categories/ui/category_products_screen.dart';
+import 'package:e_commerce_app/feature/categories/ui/widget/categories_empty_widget.dart';
+import 'package:e_commerce_app/feature/categories/ui/widget/category_card.dart';
+import 'package:e_commerce_app/feature/categories/ui/widget/category_search_field.dart';
 import 'package:flutter/material.dart';
+
+import 'package:e_commerce_app/feature/categories/ui/category_products_screen.dart';
+
 import 'package:e_commerce_app/feature/home/ui/data/products_api_service.dart';
 import 'package:e_commerce_app/feature/home/ui/models/products_model.dart';
+
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -14,13 +20,15 @@ class CategoriesScreen extends StatefulWidget {
 class _CategoriesScreenState extends State<CategoriesScreen> {
   late Future<List<ProductsModel>> productsFuture;
 
-  final TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController =
+      TextEditingController();
 
   String searchText = '';
 
   @override
   void initState() {
     super.initState();
+
     productsFuture = ProductsApiService().getProducts();
   }
 
@@ -28,6 +36,20 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   void dispose() {
     searchController.dispose();
     super.dispose();
+  }
+
+  void clearSearch() {
+    searchController.clear();
+
+    setState(() {
+      searchText = '';
+    });
+  }
+
+  void retryLoading() {
+    setState(() {
+      productsFuture = ProductsApiService().getProducts();
+    });
   }
 
   @override
@@ -67,15 +89,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 children: [
                   Text(
                     'Failed to load categories',
-                    style: TextStyle(color: colors.onSurface),
+                    style: TextStyle(
+                      color: colors.onSurface,
+                    ),
                   ),
+
                   TextButton(
-                    onPressed: () {
-                      setState(() {
-                        productsFuture =
-                            ProductsApiService().getProducts();
-                      });
-                    },
+                    onPressed: retryLoading,
                     child: const Text('Try Again'),
                   ),
                 ],
@@ -103,59 +123,20 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
           return Column(
             children: [
-              // Search
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: TextField(
-                  controller: searchController,
-                  style: TextStyle(color: colors.onSurface),
-                  onChanged: (value) {
-                    setState(() {
-                      searchText = value;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search categories...',
-                    hintStyle: TextStyle(
-                      color: colors.onSurfaceVariant,
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    suffixIcon: searchText.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              searchController.clear();
-                              setState(() {
-                                searchText = '';
-                              });
-                            },
-                            icon: Icon(
-                              Icons.close,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: colors.surfaceContainerHighest,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
+              CategorySearchField(
+                controller: searchController,
+                searchText: searchText,
+                onChanged: (value) {
+                  setState(() {
+                    searchText = value;
+                  });
+                },
+                onClear: clearSearch,
               ),
 
-              // Categories Grid
               Expanded(
                 child: categories.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No categories found',
-                          style: TextStyle(color: colors.onSurface),
-                        ),
-                      )
+                    ? const CategoriesEmptyWidget()
                     : GridView.builder(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -171,6 +152,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ),
                         itemBuilder: (context, index) {
                           final category = categories[index];
+
                           final categoryName = category.key;
 
                           final categoryProducts = products
@@ -180,8 +162,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               )
                               .toList();
 
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(12),
+                          return CategoryCard(
+                            categoryName: categoryName,
+                            imageUrl: category.value.thumbnail,
+                            productsCount: categoryProducts.length,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -194,88 +178,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 ),
                               );
                             },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: colors.outlineVariant,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: colors.shadow.withValues(
-                                      alpha: 0.08,
-                                    ),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                children: [
-                                  // Category Image
-                                  Expanded(
-                                    child: ClipRRect(
-                                      borderRadius:
-                                          const BorderRadius.vertical(
-                                        top: Radius.circular(12),
-                                      ),
-                                      child: Container(
-                                        width: double.infinity,
-                                        color: colors.surfaceContainerHighest,
-                                        padding: const EdgeInsets.all(12),
-                                        child: Image.network(
-                                          category.value.thumbnail,
-                                          width: double.infinity,
-                                          fit: BoxFit.contain,
-                                          alignment: Alignment.center,
-                                          errorBuilder:
-                                              (context, error, stackTrace) {
-                                            return Icon(
-                                              Icons.image_not_supported,
-                                              size: 40,
-                                              color: colors.onSurfaceVariant,
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-                                  // Category Name and Products Count
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      8,
-                                      6,
-                                      8,
-                                      10,
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          categoryName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                            color: colors.onSurface,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          '${categoryProducts.length} Products',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: colors.onSurfaceVariant,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           );
                         },
                       ),

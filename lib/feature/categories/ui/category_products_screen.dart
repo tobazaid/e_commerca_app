@@ -18,23 +18,32 @@ class CategoryProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           categoryName,
-          style: const TextStyle(
-            color: Color(0xFF003B73),
+          style: TextStyle(
+            color: colors.onSurface,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: theme.appBarTheme.backgroundColor ??
+            theme.scaffoldBackgroundColor,
+        foregroundColor: colors.onSurface,
         elevation: 0,
       ),
       body: products.isEmpty
-          ? const Center(
-              child: Text('No products found'),
+          ? Center(
+              child: Text(
+                'No products found',
+                style: TextStyle(color: colors.onSurface),
+              ),
             )
           : GridView.builder(
               padding: const EdgeInsets.all(16),
@@ -62,10 +71,10 @@ class CategoryProductsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: theme.cardColor,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Colors.grey.shade200,
+                        color: colors.outline.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Column(
@@ -87,16 +96,16 @@ class CategoryProductsScreen extends StatelessWidget {
                                     fit: BoxFit.contain,
                                     errorBuilder:
                                         (context, error, stackTrace) {
-                                      return const Icon(
+                                      return Icon(
                                         Icons.image_not_supported,
                                         size: 40,
+                                        color: colors.onSurface,
                                       );
                                     },
                                   ),
                                 ),
                               ),
 
-                              // Favorite Button
                               Positioned(
                                 top: 2,
                                 right: 2,
@@ -119,7 +128,7 @@ class CategoryProductsScreen extends StatelessWidget {
                                             : Icons.favorite_border,
                                         color: isFavorite
                                             ? Colors.red
-                                            : Colors.grey,
+                                            : colors.onSurfaceVariant,
                                       ),
                                     );
                                   },
@@ -141,10 +150,10 @@ class CategoryProductsScreen extends StatelessWidget {
                                   product.title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF003B73),
+                                    color: colors.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
@@ -158,9 +167,9 @@ class CategoryProductsScreen extends StatelessWidget {
                                     const SizedBox(width: 4),
                                     Text(
                                       product.rating.toString(),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: Colors.grey,
+                                        color: colors.onSurfaceVariant,
                                       ),
                                     ),
                                   ],
@@ -176,7 +185,6 @@ class CategoryProductsScreen extends StatelessWidget {
                                 ),
                                 const Spacer(),
 
-                                // Add To Cart
                                 Align(
                                   alignment: Alignment.centerRight,
                                   child: IconButton(
