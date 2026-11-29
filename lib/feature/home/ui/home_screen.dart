@@ -2,7 +2,7 @@
 import 'package:e_commerce_app/core/utils/custom_bottom_nav_bar.dart';
 import 'package:e_commerce_app/feature/categories/ui/categories_screen.dart';
 import 'package:e_commerce_app/feature/favorites/ui/favorites_screen.dart';
-import 'package:e_commerce_app/feature/home/ui/profile/ui/profile_screen.dart';
+import 'package:e_commerce_app/feature/profile/ui/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:e_commerce_app/feature/home/ui/home_tab.dart';
 

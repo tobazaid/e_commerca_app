@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:e_commerce_app/feature/home/ui/data/products_api_service.dart';
 import 'package:e_commerce_app/feature/home/ui/models/products_model.dart';
-import 'package:e_commerce_app/feature/home/ui/profile/ui/widget/home_banner.dart';
+import 'package:e_commerce_app/feature/profile/ui/widget/home_banner.dart';
 
 import 'package:e_commerce_app/feature/product_details/ui/product_details_screen.dart';
 import 'package:e_commerce_app/feature/cart/ui/controller/cart_controller.dart';
